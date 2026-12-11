@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -135,9 +136,11 @@ final class RelatorioMensal
                 ->count(),
             'categorias' => $categorias,
             'alertas' => $alertas,
-            'ultima_sincronizacao_em' => $user->connections()
+            'ultima_sincronizacao_em' => ($ultima = $user->connections()
                 ->whereNotNull('ultima_sincronizacao_em')
-                ->max('ultima_sincronizacao_em'),
+                ->max('ultima_sincronizacao_em'))
+                ? Carbon::parse($ultima)->toIso8601String()
+                : null,
         ];
     }
 }
