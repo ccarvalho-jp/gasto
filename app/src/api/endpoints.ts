@@ -29,6 +29,15 @@ function toQuery(params: TransacoesQuery): Record<string, string | number | bool
   return query;
 }
 
+/** Resolve endpoints que envelopam listas em `{ data: T[] }`. */
+async function list<T>(
+  path: string,
+  query?: Record<string, string | number | boolean | undefined>,
+): Promise<T[]> {
+  const res = await request<{ data: T[] }>(path, { query });
+  return res.data;
+}
+
 export const api = {
   register: (body: { nome: string; email: string; senha: string; senha_confirmation: string }) =>
     request<AuthResponse>('/register', { method: 'POST', body }),
@@ -43,9 +52,9 @@ export const api = {
   updateRenda: (renda_mensal_centavos: number | null) =>
     request<Me>('/me/renda', { method: 'PUT', body: { renda_mensal_centavos } }),
 
-  bancos: () => request<Banco[]>('/bancos'),
+  bancos: () => list<Banco>('/bancos'),
 
-  conexoes: () => request<Conexao[]>('/conexoes'),
+  conexoes: () => list<Conexao>('/conexoes'),
 
   conectar: (banco_codigo: string) =>
     request<Conexao>('/conexoes', { method: 'POST', body: { banco_codigo } }),
@@ -58,7 +67,7 @@ export const api = {
       body: desde ? { desde } : {},
     }),
 
-  contas: () => request<Conta[]>('/contas'),
+  contas: () => list<Conta>('/contas'),
 
   transacoes: (params: TransacoesQuery = {}) =>
     request<Paginated<Transacao>>('/transacoes', { query: toQuery(params) }),
@@ -71,9 +80,9 @@ export const api = {
   ignorar: (id: number, ignorada: boolean) =>
     request<Transacao>(`/transacoes/${id}/ignorar`, { method: 'PATCH', body: { ignorada } }),
 
-  categorias: () => request<Categoria[]>('/categorias'),
+  categorias: () => list<Categoria>('/categorias'),
 
-  regras: () => request<Regra[]>('/regras'),
+  regras: () => list<Regra>('/regras'),
 
   criarRegra: (body: RegraBody) => request<Regra>('/regras', { method: 'POST', body }),
 
@@ -82,7 +91,7 @@ export const api = {
 
   removerRegra: (id: number) => request<void>(`/regras/${id}`, { method: 'DELETE' }),
 
-  orcamentos: (mes: string) => request<Orcamento[]>('/orcamentos', { query: { mes } }),
+  orcamentos: (mes: string) => list<Orcamento>('/orcamentos', { mes }),
 
   definirOrcamentoGeral: (mes: string, limite_centavos: number) =>
     request<Orcamento>(`/orcamentos/${mes}/geral`, { method: 'PUT', body: { limite_centavos } }),

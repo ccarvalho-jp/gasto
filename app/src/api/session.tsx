@@ -85,15 +85,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   const signIn = useCallback(async (newToken: string, basicUser: User) => {
     setAuthToken(newToken);
-    setToken(newToken);
     await setStoredItem(TOKEN_KEY, newToken);
+    let me: Me;
     try {
-      const me = await api.me();
-      setUserState(me);
+      me = await api.me();
       if (me.renda_informada) setOnboardingDone(true);
     } catch {
-      setUserState({ ...basicUser, renda_mensal_centavos: null, renda_informada: false });
+      me = { ...basicUser, renda_mensal_centavos: null, renda_informada: false };
     }
+    setUserState(me);
+    // Só revela o token ao guard depois de conhecer a renda — evita pular ao onboarding por corrida.
+    setToken(newToken);
   }, []);
 
   const signOut = useCallback(async () => {
