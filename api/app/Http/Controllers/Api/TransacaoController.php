@@ -95,14 +95,14 @@ class TransacaoController extends Controller
             palavraChave: $dados['palavra_chave'] ?? null,
         );
 
-        return response()->json([
-            'transacao' => $this->item($transacao->refresh()->load('category:id,nome,slug')),
-            'regra_criada' => $regra === null ? null : [
-                'id' => $regra->id,
-                'palavra_chave' => $regra->palavra_chave,
-                'categoria_id' => $regra->category_id,
-            ],
-        ]);
+        $corpo = $this->item($transacao->refresh()->load('category:id,nome,slug'));
+        $corpo['regra_criada'] = $regra === null ? null : [
+            'id' => $regra->id,
+            'palavra_chave' => $regra->palavra_chave,
+            'categoria_id' => $regra->category_id,
+        ];
+
+        return response()->json($corpo);
     }
 
     public function ignorar(Request $request, int $id, DetectarTransferencias $detectar): JsonResponse
@@ -114,8 +114,13 @@ class TransacaoController extends Controller
         $transacao = $request->user()->transactions()->findOrFail($id);
 
         if ($dados['ignorada'] === false) {
-            // Desfazer o par mantém o total simétrico (RN2).
-            $detectar->desfazerPar($transacao);
+            if ($transacao->par_transferencia_id !== null) {
+                // Desfazer o par mantém o total simétrico (RN2).
+                $detectar->desfazerPar($transacao);
+            } else {
+                // Ignorada manualmente: limpar as flags direto (não há par).
+                $transacao->forceFill(['ignorada' => false, 'ignorada_motivo' => null])->save();
+            }
         } else {
             $transacao->forceFill([
                 'ignorada' => true,
@@ -125,9 +130,7 @@ class TransacaoController extends Controller
             ])->save();
         }
 
-        return response()->json([
-            'transacao' => $this->item($transacao->refresh()->load('category:id,nome,slug')),
-        ]);
+        return response()->json($this->item($transacao->refresh()->load('category:id,nome,slug')));
     }
 
     /** @return array<string,mixed> */
@@ -147,6 +150,7 @@ class TransacaoController extends Controller
             'categoria_origem' => $t->categoria_origem,
             'conta_id' => $t->account_id,
             'ignorada' => $t->ignorada,
+            'ignorada_motivo' => $t->ignorada_motivo,
             'par_transferencia_id' => $t->par_transferencia_id,
         ];
     }

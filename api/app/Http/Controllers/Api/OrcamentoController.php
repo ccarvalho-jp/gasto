@@ -12,7 +12,6 @@ use App\Models\Category;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class OrcamentoController extends Controller
 {
@@ -28,32 +27,29 @@ class OrcamentoController extends Controller
         ]);
     }
 
-    public function definirGeral(Request $request, string $mes): JsonResponse
+    public function definirGeral(Request $request, string $mes, RelatorioMensal $relatorio): JsonResponse
     {
         $competencia = $this->mesOuFalha($mes);
         $limite = $this->limite($request);
 
+        // Geral usa category_id NULL: whereNull evita o clássico `= NULL` do SQL.
         $orcamento = Budget::query()
             ->where('user_id', $request->user()->id)
             ->where('mes', $competencia->format('Y-m-01'))
             ->whereNull('category_id')
-            ->first();
-
-        if ($orcamento === null) {
-            $orcamento = new Budget([
+            ->first() ?? new Budget([
                 'user_id' => $request->user()->id,
                 'category_id' => null,
                 'mes' => $competencia->format('Y-m-01'),
             ]);
-        }
 
         $orcamento->limite_centavos = $limite;
         $orcamento->save();
 
-        return response()->json($this->item($orcamento, null));
+        return response()->json($this->item($relatorio, (int) $request->user()->id, $competencia, null));
     }
 
-    public function definirCategoria(Request $request, string $mes, int $categoriaId): JsonResponse
+    public function definirCategoria(Request $request, string $mes, int $categoriaId, RelatorioMensal $relatorio): JsonResponse
     {
         $competencia = $this->mesOuFalha($mes);
         $limite = $this->limite($request);
@@ -63,7 +59,7 @@ class OrcamentoController extends Controller
             throw new ApiException('CATEGORIA_INVALIDA', 'Categoria não encontrada.', 422);
         }
 
-        $orcamento = Budget::updateOrCreate(
+        Budget::updateOrCreate(
             [
                 'user_id' => $request->user()->id,
                 'mes' => $competencia->format('Y-m-01'),
@@ -72,7 +68,7 @@ class OrcamentoController extends Controller
             ['limite_centavos' => $limite],
         );
 
-        return response()->json($this->item($orcamento, $categoria->nome));
+        return response()->json($this->item($relatorio, (int) $request->user()->id, $competencia, $categoria->id));
     }
 
     public function removerCategoria(Request $request, string $mes, int $categoriaId): JsonResponse
@@ -113,15 +109,18 @@ class OrcamentoController extends Controller
         return $limite;
     }
 
-    /** @return array<string,mixed> */
-    private function item(Budget $b, ?string $categoriaNome): array
+    /** Item de orçamento já com progresso e alerta derivados (RN5/RN6). */
+    private function item(RelatorioMensal $relatorio, int $userId, CarbonImmutable $mes, ?int $categoriaId): array
     {
-        return [
-            'escopo' => $b->category_id === null ? 'geral' : 'categoria',
-            'categoria_id' => $b->category_id,
-            'categoria_nome' => $categoriaNome,
-            'mes' => Carbon::parse($b->mes)->format('Y-m-01'),
-            'limite_centavos' => $b->limite_centavos,
-        ];
+        return $relatorio->orcamentos($userId, $mes)
+            ->firstWhere('categoria_id', $categoriaId)
+            ?? [
+                'escopo' => $categoriaId === null ? 'geral' : 'categoria',
+                'categoria_id' => $categoriaId,
+                'limite_centavos' => 0,
+                'gasto_centavos' => 0,
+                'percentual' => 0,
+                'alerta' => 'ok',
+            ];
     }
 }

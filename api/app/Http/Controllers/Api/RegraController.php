@@ -16,6 +16,7 @@ class RegraController extends Controller
     public function index(Request $request): JsonResponse
     {
         $regras = $request->user()->rules()
+            ->with('category:id,nome')
             ->orderByDesc('id')
             ->get()
             ->map(fn (CategoryRule $r) => $this->item($r));
@@ -53,7 +54,7 @@ class RegraController extends Controller
             throw $e;
         }
 
-        return response()->json($this->item($regra), 201);
+        return response()->json($this->item($regra->load('category:id,nome')), 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
@@ -90,7 +91,7 @@ class RegraController extends Controller
 
         $regra->save();
 
-        return response()->json($this->item($regra));
+        return response()->json($this->item($regra->load('category:id,nome')));
     }
 
     public function destroy(Request $request, int $id): JsonResponse
@@ -108,6 +109,10 @@ class RegraController extends Controller
             'id' => $r->id,
             'palavra_chave' => $r->palavra_chave,
             'categoria_id' => $r->category_id,
+            'categoria' => $r->category === null ? null : [
+                'id' => $r->category->id,
+                'nome' => $r->category->nome,
+            ],
             'escopo' => $r->escopo,
             'prioridade' => $r->prioridade,
             'ativa' => $r->ativa,

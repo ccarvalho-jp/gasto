@@ -80,11 +80,35 @@ class Rna1DeduplicacaoTest extends TestCase
         $this->withHeaders(['Authorization' => 'Bearer '.$token])
             ->patchJson("/api/transacoes/{$transacao->id}/categoria", ['categoria_id' => $lazer])
             ->assertOk()
-            ->assertJsonPath('transacao.categoria_origem', 'usuario');
+            ->assertJsonPath('categoria_origem', 'usuario');
 
         $this->sincronizar($token, $conexao->id);
 
         $this->assertSame($lazer, $transacao->fresh()->category_id);
         $this->assertSame(Transaction::ORIGEM_USUARIO, $transacao->fresh()->categoria_origem);
+    }
+
+    /**
+     * Regressão (RN1): mudar a janela de sincronização não pode perder nem
+     * reimportar transações — o id externo tem de ser estável.
+     */
+    public function test_mudar_a_janela_nao_perde_transacoes(): void
+    {
+        $this->semearCatalogo();
+        $this->usarProviderAncorado();
+        $user = $this->usuario();
+        $conexao = $this->conectar($user, 'alfa');
+        $token = $user->createToken('t')->plainTextToken;
+
+        $this->sincronizar($token, $conexao->id, '2025-12-01'); // dez + jan
+        $totalAmplo = Transaction::count();
+
+        $r = $this->sincronizar($token, $conexao->id, '2026-01-01'); // só jan
+        $this->assertSame(0, $r['novas']);
+        $this->assertSame($totalAmplo, Transaction::count());
+
+        // A janela completa ainda traz o mês que faltava (nov), sem duplicar.
+        $this->sincronizar($token, $conexao->id, '2025-11-01');
+        $this->assertGreaterThan($totalAmplo, Transaction::count());
     }
 }

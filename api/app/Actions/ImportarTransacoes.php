@@ -62,8 +62,8 @@ final class ImportarTransacoes
         $porExterno = [];
         foreach ($contas as $conta) {
             if ($conta->moeda !== 'BRL') {
-                $resumo->erros++;
-
+                // Conta ignorada não entra em `erros`: `recebidas` só conta
+                // transações, e o resumo precisa fechar (AC1.6).
                 continue;
             }
 

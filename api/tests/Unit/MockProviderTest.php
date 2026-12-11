@@ -78,4 +78,27 @@ class MockProviderTest extends TestCase
             $this->assertGreaterThanOrEqual('2026-01-01', $t->data);
         }
     }
+
+    /**
+     * Regressão: o id externo NÃO pode depender da janela (`desde`). Um contador
+     * por chamada quebrava a deduplicação (RN1) quando a janela mudava.
+     */
+    public function test_id_externo_independe_da_janela(): void
+    {
+        $ref = new ConexaoRef('mock', 'alfa#x', 1);
+
+        $larga = $this->provider()->listarTransacoes($ref, new \DateTimeImmutable('2025-12-01'));
+        $estreita = $this->provider()->listarTransacoes($ref, new \DateTimeImmutable('2026-01-01'));
+
+        $ids = [];
+        foreach ($larga as $t) {
+            $ids[$t->data.'|'.$t->contaIdExterno.'|'.$t->descricao] = $t->idExterno;
+        }
+
+        $this->assertNotEmpty($estreita);
+        foreach ($estreita as $t) {
+            $chave = $t->data.'|'.$t->contaIdExterno.'|'.$t->descricao;
+            $this->assertSame($ids[$chave], $t->idExterno, "id de {$chave} mudou com a janela");
+        }
+    }
 }

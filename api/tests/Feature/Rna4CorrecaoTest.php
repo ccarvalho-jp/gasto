@@ -22,7 +22,7 @@ class Rna4CorrecaoTest extends TestCase
         $this->withHeaders($this->auth($user))
             ->patchJson("/api/transacoes/{$tx->id}/categoria", ['categoria_id' => $this->categoria('lazer')])
             ->assertOk()
-            ->assertJsonPath('transacao.categoria_origem', 'usuario')
+            ->assertJsonPath('categoria_origem', 'usuario')
             ->assertJsonPath('regra_criada', null);
 
         $this->assertSame(0, CategoryRule::where('user_id', $user->id)->count());

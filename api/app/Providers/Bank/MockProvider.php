@@ -119,13 +119,13 @@ final class MockProvider implements BankProvider
         $limite = CarbonImmutable::instance($desde)->startOfDay();
         $hoje = CarbonImmutable::now(config('app.timezone'))->startOfDay();
         $transacoes = [];
-        $seq = 0;
 
         for ($m = self::MESES - 1; $m >= 0; $m--) {
             $mes = $this->anchor->subMonths($m);
             $indice = self::MESES - $m; // 1..3 (variação determinística)
 
-            foreach (self::TEMPLATE[$banco] as [$contaTipo, $dia, $descricao, $valor, $tipo]) {
+            foreach (self::TEMPLATE[$banco] as $indiceTemplate => $linha) {
+                [$contaTipo, $dia, $descricao, $valor, $tipo] = $linha;
                 $data = $mes->addDays($dia - 1);
                 if ($data->lessThan($limite)) {
                     continue;
@@ -136,9 +136,11 @@ final class MockProvider implements BankProvider
                     continue;
                 }
 
-                $seq++;
+                // id derivado de (banco, data, posição no template) — INDEPENDENTE
+                // da janela de sincronização. Um contador por chamada mudaria o id
+                // quando `desde` muda, quebrando a deduplicação (RN1).
                 $transacoes[] = new TransacaoBancariaDTO(
-                    idExterno: sprintf('mock-tx-%s-%04d', $banco, $seq),
+                    idExterno: sprintf('mock-tx-%s-%s-%02d', $banco, $data->format('Y-m-d'), $indiceTemplate),
                     contaIdExterno: "mock-conta-{$banco}-{$contaTipo}",
                     data: $data->format('Y-m-d'),
                     descricao: $descricao,

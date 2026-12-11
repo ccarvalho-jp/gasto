@@ -114,4 +114,28 @@ class Rna2TransferenciaTest extends TestCase
         $this->assertSame(0, $detectar->executar($user->id));
         $this->assertSame(2, Transaction::where('ignorada', true)->count());
     }
+
+    /** Ignorar manualmente e depois desfazer deve limpar as duas flags. */
+    public function test_desfazer_ignorada_manual(): void
+    {
+        $this->semearCatalogo();
+        $user = $this->usuario();
+        $conta = $this->conta($user);
+        $tx = $this->transacao($user, $conta, 'saida', 5000, '2026-01-10', 'COMPRA QUALQUER');
+        $headers = $this->auth($user);
+
+        $this->withHeaders($headers)
+            ->patchJson("/api/transacoes/{$tx->id}/ignorar", ['ignorada' => true])
+            ->assertOk()
+            ->assertJsonPath('ignorada', true)
+            ->assertJsonPath('ignorada_motivo', 'manual');
+
+        $this->withHeaders($headers)
+            ->patchJson("/api/transacoes/{$tx->id}/ignorar", ['ignorada' => false])
+            ->assertOk()
+            ->assertJsonPath('ignorada', false);
+
+        $this->assertFalse($tx->fresh()->ignorada);
+        $this->assertNull($tx->fresh()->ignorada_motivo);
+    }
 }

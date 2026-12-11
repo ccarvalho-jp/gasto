@@ -64,26 +64,31 @@ final class RelatorioMensal
         $gastos = $this->gastoPorCategoria($userId, $mes);
         $gastoGeral = array_sum($gastos);
 
-        return Budget::query()
+        $orcamentos = Budget::query()
             ->where('user_id', $userId)
             ->where('mes', $mes->format('Y-m-01'))
             ->orderByRaw('category_id IS NULL DESC') // geral primeiro
             ->orderBy('category_id')
-            ->get()
-            ->map(function (Budget $b) use ($gastos, $gastoGeral) {
-                $gasto = $b->category_id === null
-                    ? $gastoGeral
-                    : ($gastos[$b->category_id] ?? 0);
+            ->get();
 
-                return [
-                    'escopo' => $b->category_id === null ? 'geral' : 'categoria',
-                    'categoria_id' => $b->category_id,
-                    'limite_centavos' => $b->limite_centavos,
-                    'gasto_centavos' => $gasto,
-                    'percentual' => CalculadoraAlerta::percentual($gasto, $b->limite_centavos),
-                    'alerta' => CalculadoraAlerta::nivel($gasto, $b->limite_centavos),
-                ];
-            });
+        $nomes = Category::whereIn('id', $orcamentos->pluck('category_id')->filter()->all())
+            ->pluck('nome', 'id');
+
+        return $orcamentos->map(function (Budget $b) use ($gastos, $gastoGeral, $nomes) {
+            $gasto = $b->category_id === null
+                ? $gastoGeral
+                : ($gastos[$b->category_id] ?? 0);
+
+            return [
+                'escopo' => $b->category_id === null ? 'geral' : 'categoria',
+                'categoria_id' => $b->category_id,
+                'categoria_nome' => $b->category_id === null ? null : $nomes[$b->category_id] ?? null,
+                'limite_centavos' => $b->limite_centavos,
+                'gasto_centavos' => $gasto,
+                'percentual' => CalculadoraAlerta::percentual($gasto, $b->limite_centavos),
+                'alerta' => CalculadoraAlerta::nivel($gasto, $b->limite_centavos),
+            ];
+        });
     }
 
     /** @return array<string,mixed> payload do dashboard */
@@ -113,13 +118,19 @@ final class RelatorioMensal
 
         $alertas = $this->orcamentos((int) $user->id, $mes)
             ->filter(fn (array $o) => $o['alerta'] !== CalculadoraAlerta::OK)
+            ->values();
+
+        $nomesCategorias = Category::whereIn('id', $alertas->pluck('categoria_id')->filter()->all())
+            ->pluck('nome', 'id');
+
+        $alertas = $alertas
             ->map(fn (array $o) => [
                 'escopo' => $o['escopo'],
                 'categoria_id' => $o['categoria_id'],
+                'categoria_nome' => $o['categoria_id'] === null ? null : $nomesCategorias[$o['categoria_id']] ?? null,
                 'nivel' => $o['alerta'],
                 'percentual' => $o['percentual'],
             ])
-            ->values()
             ->all();
 
         return [

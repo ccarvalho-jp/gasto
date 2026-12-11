@@ -22,14 +22,7 @@ class ConexaoController extends Controller
         $conexoes = $request->user()->connections()
             ->orderByDesc('id')
             ->get()
-            ->map(fn (Connection $c) => [
-                'id' => $c->id,
-                'banco' => $c->banco_nome,
-                'banco_codigo' => $c->banco_codigo,
-                'status' => $c->status,
-                'criada_em' => $c->created_at?->toIso8601String(),
-                'ultima_sincronizacao_em' => $c->ultima_sincronizacao_em?->toIso8601String(),
-            ]);
+            ->map(fn (Connection $c) => $this->item($c));
 
         return response()->json(['data' => $conexoes]);
     }
@@ -58,12 +51,10 @@ class ConexaoController extends Controller
             'expira_em' => Carbon::now()->addYear(),
         ]);
 
-        return response()->json([
-            'id' => $conexao->id,
-            'banco' => $conexao->banco_nome,
-            'status' => $conexao->status,
-            'consentimento_simulado' => true,
-        ], 201);
+        return response()->json(
+            $this->item($conexao) + ['consentimento_simulado' => true],
+            201,
+        );
     }
 
     public function destroy(Request $request, int $id): JsonResponse
@@ -76,7 +67,7 @@ class ConexaoController extends Controller
             'revogada_em' => Carbon::now(),
         ])->save();
 
-        return response()->json(['id' => $conexao->id, 'status' => $conexao->status]);
+        return response()->json($this->item($conexao));
     }
 
     public function sincronizar(Request $request, int $id, ImportarTransacoes $importar): JsonResponse
@@ -99,5 +90,22 @@ class ConexaoController extends Controller
         $resumo = $importar->executar($conexao, $desde);
 
         return response()->json($resumo->paraArray());
+    }
+
+    /** @return array<string,mixed> */
+    private function item(Connection $c): array
+    {
+        return [
+            'id' => $c->id,
+            'banco_codigo' => $c->banco_codigo,
+            'banco_nome' => $c->banco_nome,
+            'banco' => $c->banco_nome,
+            'status' => $c->status,
+            'consentimento_em' => $c->consentimento_em?->toIso8601String(),
+            'expira_em' => $c->expira_em?->toIso8601String(),
+            'revogada_em' => $c->revogada_em?->toIso8601String(),
+            'ultima_sincronizacao_em' => $c->ultima_sincronizacao_em?->toIso8601String(),
+            'erro_mensagem' => $c->erro_mensagem,
+        ];
     }
 }

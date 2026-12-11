@@ -21,6 +21,7 @@ class CategoriaController extends Controller
                 'icone' => $c->icone,
                 'cor' => $c->cor,
                 'is_sistema' => $c->is_sistema,
+                'ordem' => $c->ordem,
             ]);
 
         return response()->json(['data' => $categorias]);

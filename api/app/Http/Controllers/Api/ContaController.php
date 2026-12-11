@@ -18,7 +18,7 @@ class ContaController extends Controller
             ->get()
             ->map(fn (Account $a) => [
                 'id' => $a->id,
-                'nome' => $a->nome,
+                'nome' => $a->nome ?? 'Conta',
                 'tipo' => $a->tipo,
                 'banco' => $a->connection?->banco_nome,
                 'saldo_centavos' => $a->saldo_centavos,
