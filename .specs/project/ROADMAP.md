@@ -15,8 +15,8 @@ comportamento muda.
 | M3 | Categorização + correção | Regras padrão semeadas; motor de categorização; `GET /transacoes` com filtros; corrigir categoria criando regra (retroativo). | RN3, RN4 | ✅ ≥80% (91,3%); AC3.* e AC4.* |
 | M4 | Renda + orçamento | `PUT /me/renda`; orçamento geral e por categoria (upsert/delete); progresso calculado. | RN5, RN7 (parcial) | ✅ AC5.*, AC7.* |
 | M5 | Dashboard + alertas | `GET /dashboard` (renda, gastos, saldo, por categoria, alertas). | RN6, RN7 | ✅ AC6.*, AC7.* fim-a-fim |
-| M6 | Telas (front) | Login/Cadastro, Onboarding, Conectar banco, Dashboard, Transações (busca/filtros/detalhe/correção), Orçamento, Configurações; 6 estados por tela; a11y mobile. | Todas (apresentação) | Em construção |
-| M7 | Qualidade + docs | a11y AA auditada; unslop/design-direction aplicados; CI completa; seed "demo" documentado; README com como rodar + prints. | — | Pendente |
+| M6 | Telas (front) | Login/Cadastro, Onboarding, Conectar banco, Dashboard, Transações (busca/filtros/detalhe/correção), Orçamento, Configurações; 6 estados por tela; a11y mobile. | Todas (apresentação) | ✅ 7 telas; 22 testes; `.evidence/` |
+| M7 | Qualidade + docs | a11y AA auditada; unslop/design-direction aplicados; CI completa; seed "demo" documentado; README com como rodar + prints. | — | ✅ CI verde; README com prints |
 | M8 | Fechamento | Revisão final, `.env.example`, sem segredos, limpeza de histórico, tag `v0.1.0`. | — | Pendente |
 
 ## Marcos e definições

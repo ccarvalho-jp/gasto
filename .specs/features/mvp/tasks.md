@@ -1,7 +1,17 @@
 # Tasks — MVP Gastô
 
 Atualizado em: 2026-12-11
-Status geral: `[ ] M0 (Gate 1) entregue; aguardando revisão do Maestro. M1+ não iniciados.`
+Status geral: `[x] M0–M7 concluídos. API: 78 testes verdes; app: 22 testes, tsc/lint verdes; CI verde. Deploy pendente (só com OK).`
+
+## Registro de conclusão
+
+| Fase | Estado | Evidência |
+|---|---|---|
+| M0 — Gate 1 | ✅ | `.specs/**` (commit `efa2d1f`) + repo/remote (`72c9d6c`) |
+| M1–M5 — API (RN1–RN7) | ✅ | 78 testes/261 asserções em MySQL real; smoke HTTP real |
+| M6 — Telas (front) | ✅ | 7 telas + estados + a11y; 22 testes; `.evidence/` |
+| M7 — Qualidade/docs | ✅ | CI verde (API+app); README com prints; `docs/screenshots/` |
+| M8 — Fechamento | ⏳ | review ECC + tag `v0.1.0` |
 
 ## Convenções
 
