@@ -41,7 +41,7 @@ final class CorrigirCategoria
             : DerivadorPalavraChave::derivar($transacao->descricao);
 
         if ($keyword === '') {
-            throw new PalavraChaveObrigatoriaException();
+            throw new PalavraChaveObrigatoriaException;
         }
 
         return DB::transaction(function () use ($transacao, $categoria, $keyword, $aplicarRetroativo) {

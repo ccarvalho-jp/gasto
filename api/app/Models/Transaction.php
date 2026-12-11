@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,18 +10,23 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Transaction extends Model
 {
-    /** @use HasFactory<\Database\Factories\TransactionFactory> */
+    /** @use HasFactory<TransactionFactory> */
     use HasFactory;
 
     public const TIPO_ENTRADA = 'entrada';
+
     public const TIPO_SAIDA = 'saida';
 
     public const ORIGEM_USUARIO = 'usuario';
+
     public const ORIGEM_REGRA_USUARIO = 'regra_usuario';
+
     public const ORIGEM_REGRA_PADRAO = 'regra_padrao';
+
     public const ORIGEM_NAO_CATEGORIZADA = 'nao_categorizada';
 
     public const MOTIVO_TRANSFERENCIA = 'transferencia_propria';
+
     public const MOTIVO_MANUAL = 'manual';
 
     protected $fillable = [

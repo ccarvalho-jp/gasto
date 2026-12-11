@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use Database\Factories\CategoryRuleFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CategoryRule extends Model
 {
-    /** @use HasFactory<\Database\Factories\CategoryRuleFactory> */
+    /** @use HasFactory<CategoryRuleFactory> */
     use HasFactory;
 
     public const ESCOPO_PADRAO = 'padrao';
+
     public const ESCOPO_USUARIO = 'usuario';
 
     protected $fillable = [

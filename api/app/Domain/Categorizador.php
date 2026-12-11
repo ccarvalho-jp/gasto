@@ -3,6 +3,7 @@
 namespace App\Domain;
 
 use App\Models\CategoryRule;
+use App\Models\Transaction;
 
 /**
  * Motor de categorização determinístico (RN3): regras do usuário antes das
@@ -71,8 +72,8 @@ final class Categorizador
         return [
             'category_id' => $vencedora->category_id,
             'origem' => $vencedora->escopo === CategoryRule::ESCOPO_USUARIO
-                ? \App\Models\Transaction::ORIGEM_REGRA_USUARIO
-                : \App\Models\Transaction::ORIGEM_REGRA_PADRAO,
+                ? Transaction::ORIGEM_REGRA_USUARIO
+                : Transaction::ORIGEM_REGRA_PADRAO,
         ];
     }
 

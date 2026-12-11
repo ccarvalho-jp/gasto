@@ -26,9 +26,16 @@ final class Competencia
 
         try {
             if (preg_match('/^\d{4}-\d{2}$/', $mes)) {
+                // Carbon rola mês 13 para o ano seguinte; validar o formato de volta.
                 $data = CarbonImmutable::createFromFormat('!Y-m', $mes, config('app.timezone'));
+                if ($data === false || $data->format('Y-m') !== $mes) {
+                    return null;
+                }
             } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $mes)) {
                 $data = CarbonImmutable::createFromFormat('!Y-m-d', $mes, config('app.timezone'));
+                if ($data === false || $data->format('Y-m-d') !== $mes) {
+                    return null;
+                }
             } else {
                 return null;
             }

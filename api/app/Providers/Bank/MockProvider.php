@@ -117,6 +117,7 @@ final class MockProvider implements BankProvider
     {
         $banco = $this->bancoDaConexao($conexao);
         $limite = CarbonImmutable::instance($desde)->startOfDay();
+        $hoje = CarbonImmutable::now(config('app.timezone'))->startOfDay();
         $transacoes = [];
         $seq = 0;
 
@@ -127,6 +128,11 @@ final class MockProvider implements BankProvider
             foreach (self::TEMPLATE[$banco] as [$contaTipo, $dia, $descricao, $valor, $tipo]) {
                 $data = $mes->addDays($dia - 1);
                 if ($data->lessThan($limite)) {
+                    continue;
+                }
+                // No mês corrente, não inventar transações no futuro: o demo
+                // mostra o mês até hoje. Com âncora passada (testes), nada é cortado.
+                if ($data->greaterThan($hoje)) {
                     continue;
                 }
 

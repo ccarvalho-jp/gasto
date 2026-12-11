@@ -9,7 +9,9 @@ namespace App\Domain;
 final class CalculadoraAlerta
 {
     public const OK = 'ok';
+
     public const ATENCAO = 'atencao';
+
     public const ESTOURADO = 'estourado';
 
     public static function nivel(int $gastoCentavos, int $limiteCentavos): string

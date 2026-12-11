@@ -33,7 +33,7 @@ final class ImportarTransacoes
 
     public function executar(Connection $connection, ?\DateTimeImmutable $desde = null): ResumoImportacao
     {
-        $resumo = new ResumoImportacao();
+        $resumo = new ResumoImportacao;
         $ref = new ConexaoRef($connection->provider, (string) $connection->conexao_ref, (int) $connection->user_id);
         $desde ??= $this->janelaPadrao();
 
@@ -63,6 +63,7 @@ final class ImportarTransacoes
         foreach ($contas as $conta) {
             if ($conta->moeda !== 'BRL') {
                 $resumo->erros++;
+
                 continue;
             }
 
@@ -96,12 +97,14 @@ final class ImportarTransacoes
 
             if ($dto->moeda !== 'BRL') {
                 $resumo->erros++;
+
                 continue;
             }
 
             $account = $porExterno[$dto->contaIdExterno] ?? null;
             if ($account === null || $dto->valorCentavos <= 0 || ! in_array($dto->tipo, ['entrada', 'saida'], true)) {
                 $resumo->erros++; // dado inválido isolado
+
                 continue;
             }
 
@@ -110,6 +113,7 @@ final class ImportarTransacoes
             try {
                 if (Transaction::where('id_externo', $idExterno)->exists()) {
                     $resumo->duplicadas++;
+
                     continue;
                 }
 
@@ -128,6 +132,7 @@ final class ImportarTransacoes
             } catch (QueryException $e) {
                 if ($this->ehViolacaoDeUnicidade($e)) {
                     $resumo->duplicadas++; // corrida com outra sync
+
                     continue;
                 }
                 throw $e;
@@ -140,6 +145,7 @@ final class ImportarTransacoes
                 $tx->category_id = $receitasId;
                 $tx->categoria_origem = Transaction::ORIGEM_REGRA_PADRAO;
                 $tx->save();
+
                 continue;
             }
 

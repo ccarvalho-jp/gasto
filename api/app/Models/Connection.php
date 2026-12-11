@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\ConnectionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,13 +10,17 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Connection extends Model
 {
-    /** @use HasFactory<\Database\Factories\ConnectionFactory> */
+    /** @use HasFactory<ConnectionFactory> */
     use HasFactory;
 
     public const STATUS_PENDENTE = 'pendente';
+
     public const STATUS_ATIVA = 'ativa';
+
     public const STATUS_EXPIRADA = 'expirada';
+
     public const STATUS_ERRO = 'erro';
+
     public const STATUS_REVOGADA = 'revogada';
 
     protected $fillable = [
