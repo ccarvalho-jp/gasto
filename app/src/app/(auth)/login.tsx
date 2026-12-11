@@ -86,10 +86,10 @@ export default function LoginScreen() {
             <View style={[styles.hero, wide && styles.heroWide]}>
               {wide ? <KitchenScene /> : null}
               <View style={styles.brand}>
-                <AppText variant="title" color="ink">
+                <AppText variant="display" color="ink">
                   Gastô
                 </AppText>
-                <AppText variant="body" color="inkSecondary">
+                <AppText variant="heading" color="inkSecondary">
                   Que bom te ver.
                 </AppText>
                 <AppText variant="body" color="inkSecondary">
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   brand: {
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   panel: {
     width: '100%',

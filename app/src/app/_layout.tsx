@@ -4,13 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useFonts } from 'expo-font';
-import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
-import {
-  NunitoSans_400Regular,
-  NunitoSans_500Medium,
-  NunitoSans_600SemiBold,
-  NunitoSans_700Bold,
-} from '@expo-google-fonts/nunito-sans';
+import { Outfit_600SemiBold, Outfit_700Bold } from '@expo-google-fonts/outfit';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -43,31 +38,42 @@ function RootNavigator() {
     Platform.OS === 'web'
       ? {}
       : {
-          Fraunces_600SemiBold,
-          Fraunces_700Bold,
-          NunitoSans_400Regular,
-          NunitoSans_500Medium,
-          NunitoSans_600SemiBold,
-          NunitoSans_700Bold,
+          Outfit_600SemiBold,
+          Outfit_700Bold,
+          Inter_400Regular,
+          Inter_500Medium,
+          Inter_600SemiBold,
         },
   );
 
   // Web: carrega Fraunces + Nunito Sans via Google Fonts em runtime (não bloqueia).
   useEffect(() => {
     if (Platform.OS !== 'web') return;
+    type El = { id: string; rel: string; href: string; textContent: string };
     type Doc = {
       getElementById(id: string): unknown;
-      createElement(tag: string): { id: string; rel: string; href: string };
+      createElement(tag: string): El;
       head: { appendChild(node: unknown): void };
     };
     const doc = (globalThis as { document?: Doc }).document;
-    if (!doc || doc.getElementById('gasto-google-fonts')) return;
-    const link = doc.createElement('link');
-    link.id = 'gasto-google-fonts';
-    link.rel = 'stylesheet';
-    link.href =
-      'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;500;600;700&display=swap';
-    doc.head.appendChild(link);
+    if (!doc) return;
+    if (!doc.getElementById('gasto-google-fonts')) {
+      const link = doc.createElement('link');
+      link.id = 'gasto-google-fonts';
+      link.rel = 'stylesheet';
+      link.href =
+        'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap';
+      doc.head.appendChild(link);
+    }
+    // Remove o anel/outline preto padrão do navegador nos campos; o foco fica
+    // visível pela borda terracota do componente TextField.
+    if (!doc.getElementById('gasto-web-styles')) {
+      const reset = doc.createElement('style');
+      reset.id = 'gasto-web-styles';
+      reset.textContent =
+        'input,textarea,select{outline:none!important}input:focus,textarea:focus,select:focus{outline:none!important}';
+      doc.head.appendChild(reset);
+    }
   }, []);
 
   useEffect(() => {
