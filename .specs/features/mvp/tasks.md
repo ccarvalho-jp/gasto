@@ -28,11 +28,13 @@ Status geral: `[ ] M0 (Gate 1) entregue; aguardando revisão do Maestro. M1+ nã
 
 ## Fase 1 — Fundação (M1)
 
-### T01 — Bootstrap do repositório [INFRA]
-**O quê:** `git init -b main`, `.gitignore` (Laravel + Expo), README inicial com problema/stack/placeholders.
+### T01 — Bootstrap do repositório [INFRA] — ✅ concluído 2026-12-11
+**O quê:** `git init -b main`, `.gitignore` (Laravel + Expo), README inicial; **criar o repositório público `ccarvalho-jp/gasto` e configurar o remote `origin`** (`main` com tracking).
 **Depende de:** T00 · **Paralela:** N
-**Feito quando:** repo versionado; commit bootstrap com a spec; `.env`/`vendor/`/`node_modules/` ignorados.
-**Gate:** `git log --oneline` mostra bootstrap; nenhum segredo rastreado.
+**Feito quando:** repo **público** existe no GitHub; `origin` configurado; `main` rastreia `origin/main`; commit bootstrap com a spec **enviado (push)**; `.env`/`vendor/`/`node_modules/` ignorados.
+**Gate:** `gh repo view ccarvalho-jp/gasto` resolve; `git status -sb` limpo vs `origin/main`; nenhum segredo rastreado.
+**Regra:** criar repo/remote/push é **obrigatório antes de qualquer código de feature** — não deixar só em git local.
+> ✅ Feito: `https://github.com/ccarvalho-jp/gasto` (público, `origin` + push).
 
 ### T02 — Scaffold Laravel 12 + health [BACK]
 **O quê:** `composer create-project laravel/laravel api`, config `api`, rota `GET /api/health`, `APP_TIMEZONE=America/Sao_Paulo`.

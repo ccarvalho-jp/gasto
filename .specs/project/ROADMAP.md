@@ -25,6 +25,9 @@ comportamento muda.
   fecharem, M3–M5 ficam distorcidos. Gate de M2 é obrigatório antes de M3.
 - **M6 depende de M1–M5** (consome a API). Lane front pode adiantar telas com
   contrato RFC aprovado em M1, mas só fecha com a API reaǵindo.
+- **Bootstrap obrigatório (Fase 0):** criar o repositório público `ccarvalho-jp/gasto` e o
+  remote `origin`, e enviar a `main` (push) **antes de qualquer código de feature** (T01).
+  Não é aceitável ficar só em git local. ✅ feito em 2026-12-11.
 - **Deploy fora do roadmap imediato** (decisão de 2026-12-09). Só com OK do usuário.
 
 ## Riscos de cronograma
