@@ -14,6 +14,8 @@ import { MOCK_MODE } from '@/api/client';
 import { api } from '@/api/endpoints';
 import { errorMessage } from '@/api/errors';
 import { useSession } from '@/api/session';
+import { Mascot } from '@/components/mascot';
+import { Wordmark } from '@/components/wordmark';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { InlineAlert } from '@/components/ui/feedback';
@@ -26,15 +28,7 @@ function KitchenScene() {
   return (
     <View style={styles.scene} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.wash} />
-      <View style={styles.plate}>
-        <View style={styles.eyesRow}>
-          <View style={styles.eye} />
-          <View style={styles.eye} />
-        </View>
-        <View style={styles.smile} />
-        <View style={[styles.blush, { left: 26 }]} />
-        <View style={[styles.blush, { right: 26 }]} />
-      </View>
+      <Mascot size={196} mood="happy" />
       <View style={[styles.coin, { left: 30, top: 38 }]} />
       <View style={[styles.coinSmall, { right: 38, top: 64 }]} />
     </View>
@@ -86,9 +80,7 @@ export default function LoginScreen() {
             <View style={[styles.hero, wide && styles.heroWide]}>
               {wide ? <KitchenScene /> : null}
               <View style={styles.brand}>
-                <AppText variant="display" color="ink">
-                  Gastô
-                </AppText>
+                <Wordmark size={34} />
                 <AppText variant="heading" color="inkSecondary">
                   Que bom te ver.
                 </AppText>

@@ -6,6 +6,7 @@ import { errorMessage } from '@/api/errors';
 import { useDashboard, useOrcamentos } from '@/hooks/queries';
 import { OrcamentoRow } from '@/components/orcamento-row';
 import { Card, Section } from '@/components/ui/card';
+import { Mascot } from '@/components/mascot';
 import { BudgetRing, CategoryBars, ProgressBar } from '@/components/ui/charts';
 import { MonthStepper } from '@/components/ui/controls';
 import { EmptyState, ErrorState, InlineAlert, Skeleton, SkeletonChart } from '@/components/ui/feedback';
@@ -26,11 +27,17 @@ export default function DashboardScreen() {
 
   const saldo = data?.saldo_disponivel_centavos ?? null;
   const rendaInformada = data?.renda_informada ?? false;
+  const percentGasto =
+    data && data.renda_mensal_centavos
+      ? Math.round((data.gastos_centavos * 100) / data.renda_mensal_centavos)
+      : 0;
+  const mood = percentGasto >= 100 ? 'worried' : percentGasto >= 80 ? 'thoughtful' : 'happy';
 
   return (
     <Screen
       title="Dashboard"
       subtitle={monthLabel(mes)}
+      headerRight={<Mascot size={38} mood={mood} />}
       refreshing={dashboardQuery.isRefetching}
       onRefresh={() => {
         void dashboardQuery.refetch();
