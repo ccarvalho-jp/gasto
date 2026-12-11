@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { useFonts } from 'expo-font';
 import { Fraunces_600SemiBold, Fraunces_700Bold } from '@expo-google-fonts/fraunces';
 import {
@@ -37,20 +38,45 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { isLoading, token } = useSession();
-  const [fontsLoaded] = useFonts({
-    Fraunces_600SemiBold,
-    Fraunces_700Bold,
-    NunitoSans_400Regular,
-    NunitoSans_500Medium,
-    NunitoSans_600SemiBold,
-    NunitoSans_700Bold,
-  });
+  // No web as fontes vêm do <link> do Google Fonts (+html.tsx); no nativo, do bundle.
+  const [fontsLoaded] = useFonts(
+    Platform.OS === 'web'
+      ? {}
+      : {
+          Fraunces_600SemiBold,
+          Fraunces_700Bold,
+          NunitoSans_400Regular,
+          NunitoSans_500Medium,
+          NunitoSans_600SemiBold,
+          NunitoSans_700Bold,
+        },
+  );
+
+  // Web: carrega Fraunces + Nunito Sans via Google Fonts em runtime (não bloqueia).
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    type Doc = {
+      getElementById(id: string): unknown;
+      createElement(tag: string): { id: string; rel: string; href: string };
+      head: { appendChild(node: unknown): void };
+    };
+    const doc = (globalThis as { document?: Doc }).document;
+    if (!doc || doc.getElementById('gasto-google-fonts')) return;
+    const link = doc.createElement('link');
+    link.id = 'gasto-google-fonts';
+    link.rel = 'stylesheet';
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;500;600;700&display=swap';
+    doc.head.appendChild(link);
+  }, []);
 
   useEffect(() => {
-    if (!isLoading && fontsLoaded) void SplashScreen.hideAsync();
-  }, [isLoading, fontsLoaded]);
+    if (!isLoading) void SplashScreen.hideAsync();
+  }, [isLoading]);
 
-  if (isLoading || !fontsLoaded) return <BootScreen />;
+  if (isLoading) return <BootScreen />;
+  // Só o nativo depende das fontes empacotadas; no web não bloqueia.
+  if (Platform.OS !== 'web' && !fontsLoaded) return <BootScreen />;
 
   return (
     <Stack

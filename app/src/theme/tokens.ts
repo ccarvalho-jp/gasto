@@ -73,28 +73,36 @@ export const size = {
 
 const mono = Platform.select({ ios: 'ui-monospace', android: 'monospace', default: 'monospace' });
 
-/** Famílias carregadas em `_layout.tsx` via expo-font. */
+const isWeb = Platform.OS === 'web';
+
+/**
+ * No web usamos a família do Google Fonts (carregada via <link> em +html.tsx).
+ * No nativo usamos as fontes empacotadas via expo-font (_layout.tsx).
+ */
 export const fonts = {
-  display: 'Fraunces_600SemiBold',
-  displayBold: 'Fraunces_700Bold',
-  body: 'NunitoSans_400Regular',
-  bodyMedium: 'NunitoSans_600SemiBold',
-  label: 'NunitoSans_600SemiBold',
+  display: isWeb ? 'Fraunces' : 'Fraunces_600SemiBold',
+  displayBold: isWeb ? 'Fraunces' : 'Fraunces_700Bold',
+  body: isWeb ? 'Nunito Sans' : 'NunitoSans_400Regular',
+  bodyMedium: isWeb ? 'Nunito Sans' : 'NunitoSans_600SemiBold',
+  label: isWeb ? 'Nunito Sans' : 'NunitoSans_600SemiBold',
 } as const;
 
 /** Números sempre tabulares e alinhados. */
 export const tabular: TextStyle = { fontVariant: ['tabular-nums'] };
 
+/** No web o peso precisa ser explícito (família única do Google Fonts). */
+const w = (weight: TextStyle['fontWeight']): TextStyle => (isWeb ? { fontWeight: weight } : {});
+
 export const type = {
-  display: { fontFamily: fonts.display, fontSize: 38, lineHeight: 44, ...tabular } as TextStyle,
-  money: { fontFamily: fonts.displayBold, fontSize: 44, lineHeight: 50, ...tabular } as TextStyle,
-  title: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 } as TextStyle,
-  heading: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24 } as TextStyle,
-  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24 } as TextStyle,
-  bodyMedium: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24 } as TextStyle,
-  label: { fontFamily: fonts.label, fontSize: 15, lineHeight: 20 } as TextStyle,
-  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 } as TextStyle,
-  micro: { fontFamily: fonts.label, fontSize: 12, lineHeight: 16 } as TextStyle,
+  display: { fontFamily: fonts.display, fontSize: 38, lineHeight: 44, ...w('600'), ...tabular } as TextStyle,
+  money: { fontFamily: fonts.displayBold, fontSize: 44, lineHeight: 50, ...w('700'), ...tabular } as TextStyle,
+  title: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30, ...w('600') } as TextStyle,
+  heading: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 24, ...w('600') } as TextStyle,
+  body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, ...w('400') } as TextStyle,
+  bodyMedium: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24, ...w('600') } as TextStyle,
+  label: { fontFamily: fonts.label, fontSize: 15, lineHeight: 20, ...w('600') } as TextStyle,
+  caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, ...w('400') } as TextStyle,
+  micro: { fontFamily: fonts.label, fontSize: 12, lineHeight: 16, ...w('600') } as TextStyle,
   mono: { fontSize: 13, lineHeight: 18, fontFamily: mono, ...tabular } as TextStyle,
 } as const;
 
