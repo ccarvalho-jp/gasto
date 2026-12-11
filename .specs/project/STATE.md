@@ -1,48 +1,62 @@
 # STATE — Gastô
 
 Atualizado em: 2026-12-11
-Fase atual: **M0 — Gate 1 (spec)**
-Último commit: —
+Fase atual: **M6 — Telas (front)** (backend M1–M5 concluído)
+Último commit: `f5ae360` (api) — ver `git log`
 
 ## Situação
 
 | Item | Estado |
 |---|---|
-| Gate 1 (spec) | **Entregue** — aguardando revisão do Maestro |
-| Repositório git | Inicializado (`main`), bootstrap a commitar |
-| `api/` (Laravel 12 + MySQL) | Não iniciado |
-| `app/` (Expo) | Não iniciado |
-| `infra/` (Compose, CI, scripts) | Não iniciado |
-| Seed de demonstração | Especificado em `spec.md` §5.3 |
-| Deploy | Adiado (local + README), por decisão de 2026-12-09 |
+| Gate 1 (spec) | Entregue; bootstrap do repo incluído na Fase 0 (T01) |
+| Repositório git | `ccarvalho-jp/gasto`, `main` com tracking `origin` |
+| `api/` (Laravel 12 + MySQL) | **M1–M5 concluídos** — 78 testes verdes (261 asserções) |
+| `app/` (Expo) | Em construção (lane FRONT) |
+| `infra/` (Compose, scripts, CI) | Compose + scripts + CI prontos (CI a validar no push) |
+| Seed de demonstração | `DemoSeeder` (3 bancos, ~3 meses, casos embutidos), idempotente |
+| Deploy | Adiado (local + README) |
+
+## Backend concluído (M1–M5)
+
+- Scaffold Laravel 12 + Sanctum, MySQL 8 via Docker Compose; `GET /api/health` verde.
+- Schema completo: `users, connections, accounts, transactions, categories, category_rules, budgets`
+  com índices, `CHECK` e colunas geradas (unicidade com NULL).
+- Contrato `BankProvider` + DTOs + `MockProvider` determinístico (âncora injetável).
+- RN1 dedup idempotente, RN2 pareamento de transferências (escopo do usuário, reversível),
+  RN3 categorização, RN4 correção + regra retroativa, RN5 orçamento, RN6 alertas, RN7 saldo.
+- API REST completa: auth, renda, bancos, conexões (consentimento simulado + sync),
+  contas, transações (filtros + correção + ignorar), categorias, regras, orçamentos, dashboard.
+- Envelope de erro único `{error:{code,message,details}}`; isolamento por usuário (`404`).
+- Smoke real (curl): sync 1ª `novas=26`, 2ª `duplicadas=26, novas=0`; dashboard consistente.
+- Seed: 3 bancos, 5 contas, 62 transações, 5 pares de transferência; **91,3%** de
+  auto-categorização das saídas não ignoradas (≥ 80%).
 
 ## Decisões tomadas no Gate 1
 
-1. **Stack:** Laravel 12 + PHP 8.2 + Sanctum + MySQL 8 (Docker Compose) para a API;
-   React Native + Expo (TS) para o app. Racional em `PROJECT.md`.
+1. **Stack:** Laravel 12 + PHP 8.2 + Sanctum + MySQL 8 (API); React Native + Expo (app).
 2. **Dinheiro:** inteiro em centavos (`BIGINT`), nunca ponto flutuante; JSON trava `*_centavos`.
-3. **`id_externo`** único global, namespaced (`<provider>:<conexao>:<conta>:<tx>`).
-4. **Transferência própria:** detecção pós-importação por par determinístico, reversível.
-5. **Categorização:** determinística, usuário → padrão → Outros; `categoria_origem` protege correção manual.
-6. **Renda:** declarada (`users.renda_mensal_centavos`), não soma de entradas; `null` ⇒ saldo `null`.
-7. **Orçamento/alerta:** progresso e alerta derivados na leitura; comparação inteira.
+3. **`id_externo`** único global, namespaced (`<provider>:<conexao_ref>:<id>`).
+4. **Transferência própria:** detecção pós-importação, escopo do usuário, reversível.
+5. **Categorização:** determinística, usuário → padrão → Outros; `categoria_origem` protege o manual.
+6. **Renda:** declarada (`users.renda_mensal_centavos`); `null` ⇒ saldo `null`.
+7. **Orçamento/alerta:** derivados na leitura; comparação inteira.
 8. **Revogação de conexão:** soft (`status = revogada`), histórico preservado.
 
-## Hipóteses em aberto (levar ao gate)
+## Hipóteses em aberto
 
-| ID | Hipótese | Se mudar |
+| ID | Hipótese | Situação |
 |---|---|---|
-| H2 | Renda = declarada (constante mensal), não renda realizada | Afeta só o cálculo do dashboard (RN7), não o schema |
-| H4 | Transferência = heurística (valor + data ±3 dias + léxico + contas distintas) | Afeta precisão da RN2 |
-| H5 | "Outros" conta como **não** auto-categorizada na métrica de 80% | Afeta a métrica de aceitação |
-| H6 | Soft-revoke mantém histórico indefinidamente | Afeta retenção/LGPD pós-MVP |
+| H2 | Renda = declarada, não soma de entradas | Implementado; entradas exibidas à parte |
+| H4 | Janela de pareamento ±3 dias + léxico | Implementado e testado (fronteira) |
+| H5 | "Outros" conta como não categorizada | Implementado na métrica |
+| H6 | Soft-revoke mantém histórico | Implementado (LGPD pós-MVP) |
 
-## Próximos passos (após aprovação do Gate 1)
+## Próximos passos
 
-1. T01 — bootstrap do repositório (commit da spec + README inicial + `.gitignore`).
-2. M1 — fundação: `api/` Laravel, Compose (api+db), health, auth; `app/` Expo; CI.
-3. M2 — `BankProvider` + `MockProvider` + importação idempotente (gate de risco).
+1. **M6** (front): telas + estados + a11y; fecha quando consome a API real.
+2. **M7**: CI verde, README com prints, passes de a11y/unslop, seed documentado.
+3. **M8**: review ECC, tag `v0.1.0`.
 
 ## Bloqueios
 
-- Nenhum técnico. **Aguarda revisão do Maestro** para iniciar M1.
+- Nenhum. Deploy depende de OK do usuário.

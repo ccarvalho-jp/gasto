@@ -40,8 +40,50 @@ docs/   Escopo + PRD
 
 ## Como rodar
 
-Preenchido à medida que cada milestone fecha (ver `.specs/features/mvp/tasks.md`).
-Runbook final na task T33.
+Pré-requisitos: Docker + Docker Compose, PHP 8.2 com extensão `pdo_mysql`,
+Composer e Node 22 (para o app).
+
+### 1. Banco de dados (MySQL 8)
+
+```bash
+docker compose -f infra/docker-compose.yml up -d db   # cria gasto + gasto_test
+```
+
+Sobe em `127.0.0.1:3312`. As bases `gasto` (dev) e `gasto_test` (testes) são
+criadas automaticamente.
+
+### 2. API
+
+```bash
+cd api
+composer install
+cp ../.env.example .env          # já aponta para o MySQL em 3312
+php artisan key:generate
+php artisan migrate --force      # cria o schema
+php artisan db:seed --class=DemoSeeder   # usuário demo + 3 bancos + ~3 meses
+php artisan serve                # http://localhost:8000
+```
+
+Health check: `curl http://localhost:8000/api/health` → `{"status":"ok","db":"ok"}`.
+
+**Login da demo:** `demo@gasto.app` / `password123`.
+
+### 3. App (Expo)
+
+```bash
+cd app
+npm install
+npm run start        # ou: npx expo start
+```
+
+Configure `EXPO_PUBLIC_API_URL` em `app/.env` (padrão `http://localhost:8000/api`).
+
+### 4. Testes
+
+```bash
+cd api && php artisan test       # suíte RN1–RN7 em MySQL real (gasto_test)
+cd app && npm test               # testes do app
+```
 
 ## Documentação
 
