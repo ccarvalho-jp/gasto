@@ -17,7 +17,7 @@ comportamento muda.
 | M5 | Dashboard + alertas | `GET /dashboard` (renda, gastos, saldo, por categoria, alertas). | RN6, RN7 | ✅ AC6.*, AC7.* fim-a-fim |
 | M6 | Telas (front) | Login/Cadastro, Onboarding, Conectar banco, Dashboard, Transações (busca/filtros/detalhe/correção), Orçamento, Configurações; 6 estados por tela; a11y mobile. | Todas (apresentação) | ✅ 7 telas; 22 testes; `.evidence/` |
 | M7 | Qualidade + docs | a11y AA auditada; unslop/design-direction aplicados; CI completa; seed "demo" documentado; README com como rodar + prints. | — | ✅ CI verde; README com prints |
-| M8 | Fechamento | Revisão final, `.env.example`, sem segredos, limpeza de histórico, tag `v0.1.0`. | — | Pendente |
+| M8 | Fechamento | Revisão final, `.env.example`, sem segredos, limpeza de histórico, tag `v0.1.0`. | — | ✅ review ECC aplicado; tag `v0.1.0` |
 
 ## Marcos e definições
 

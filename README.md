@@ -99,7 +99,7 @@ com dados de exemplo. Detalhes em [`app/README.md`](app/README.md).
 ### 4. Testes
 
 ```bash
-cd api && php artisan test       # suíte RN1–RN7 em MySQL real (78 testes)
+cd api && php artisan test       # suíte RN1–RN7 em MySQL real (85 testes)
 cd app && npm test               # Jest (22 testes) · npm run typecheck · npm run lint
 ```
 

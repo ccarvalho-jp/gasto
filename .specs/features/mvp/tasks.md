@@ -3,6 +3,27 @@
 Atualizado em: 2026-12-11
 Status geral: `[x] M0–M7 concluídos. API: 78 testes verdes; app: 22 testes, tsc/lint verdes; CI verde. Deploy pendente (só com OK).`
 
+## Revisão ECC (T34) — correções aplicadas
+
+Revisão de código (code-reviewer) sobre `api/` + `app/`. Achados corrigidos:
+
+- **CRÍTICO · RN1:** `MockProvider` gerava `id_externo` a partir de um contador por chamada,
+  que mudava quando a janela (`desde`) mudava → perda silenciosa de transações no mês
+  corrente. Corrigido para id derivado de `(banco, data, posição do template)`;
+  regressão coberta em `MockProviderTest::test_id_externo_independe_da_janela` e
+  `Rna1DeduplicacaoTest::test_mudar_a_janela_nao_perde_transacoes`.
+- **ALTO · RN2:** desfazer uma transação ignorada *manualmente* (sem par) era no-op;
+  agora limpa `ignorada`/`ignorada_motivo`. Teste `test_desfazer_ignorada_manual`.
+- **MÉDIO:** `APP_TIMEZONE` não chegava a `config('app.timezone')` (estava fixo em UTC);
+  `ImportarTransacoes` contava conta em moeda estrangeira em `erros`, quebrando AC1.6.
+- **ALINHAMENTO DE CONTRATO:** `PATCH` de transação, `GET /conexoes`, `GET /regras`,
+  `GET /categorias`, `PUT /orcamentos` e `alertas` do dashboard agora devolvem exatamente
+  os campos que o app consome; travado por `ContratoAppTest`.
+- **A11Y:** alvos de toque dos chips/segmentos elevados para ≥ 44pt.
+
+Verificados corretos sem achados: RN3–RN7, isolamento multi-tenant (404), ausência de
+injeção SQL e guarda do token no app (`expo-secure-store`).
+
 ## Registro de conclusão
 
 | Fase | Estado | Evidência |
@@ -11,7 +32,7 @@ Status geral: `[x] M0–M7 concluídos. API: 78 testes verdes; app: 22 testes, t
 | M1–M5 — API (RN1–RN7) | ✅ | 78 testes/261 asserções em MySQL real; smoke HTTP real |
 | M6 — Telas (front) | ✅ | 7 telas + estados + a11y; 22 testes; `.evidence/` |
 | M7 — Qualidade/docs | ✅ | CI verde (API+app); README com prints; `docs/screenshots/` |
-| M8 — Fechamento | ⏳ | review ECC + tag `v0.1.0` |
+| M8 — Fechamento | ✅ | review ECC aplicado; tag `v0.1.0` |
 
 ## Convenções
 

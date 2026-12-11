@@ -1,8 +1,8 @@
 # STATE — Gastô
 
 Atualizado em: 2026-12-11
-Fase atual: **M8 — Fechamento** (M0–M7 concluídos)
-Último commit: `4d6e189` — ver `git log`
+Fase atual: **MVP completo (M0–M8)** — tag `v0.1.0`; deploy pendente (só com OK do usuário)
+Último commit: `3749ecd` — ver `git log`
 
 ## Situação
 
@@ -10,7 +10,7 @@ Fase atual: **M8 — Fechamento** (M0–M7 concluídos)
 |---|---|
 | Gate 1 (spec) | Entregue; bootstrap do repo incluído na Fase 0 (T01) |
 | Repositório git | `ccarvalho-jp/gasto`, `main` com tracking `origin` |
-| `api/` (Laravel 12 + MySQL) | **M1–M5 concluídos** — 78 testes verdes (261 asserções) |
+| `api/` (Laravel 12 + MySQL) | **M1–M5 concluídos** — 85 testes verdes (385 asserções) |
 | `app/` (Expo) | **M6 concluído** — 7 telas + estados + a11y; 22 testes; prints em `.evidence/` |
 | `infra/` (Compose, scripts, CI) | Compose + scripts + CI **verde** (API + app) |
 | Seed de demonstração | `DemoSeeder` (3 bancos, ~3 meses, casos embutidos), idempotente |
