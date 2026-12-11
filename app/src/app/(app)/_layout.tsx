@@ -2,21 +2,24 @@ import { Tabs } from 'expo-router/js-tabs';
 import { StyleSheet } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
-import { colors } from '@/theme/tokens';
+import { colors, fonts } from '@/theme/tokens';
 
 export default function AppTabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.accentInk,
         tabBarInactiveTintColor: colors.inkMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.hairline,
           borderTopWidth: StyleSheet.hairlineWidth,
+          height: 64,
+          paddingTop: 6,
+          paddingBottom: 10,
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '500' },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: fonts.label },
       }}>
       <Tabs.Screen
         name="dashboard"

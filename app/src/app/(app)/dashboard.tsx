@@ -6,7 +6,7 @@ import { errorMessage } from '@/api/errors';
 import { useDashboard, useOrcamentos } from '@/hooks/queries';
 import { OrcamentoRow } from '@/components/orcamento-row';
 import { Card, Section } from '@/components/ui/card';
-import { CategoryBars, ProgressBar } from '@/components/ui/charts';
+import { BudgetRing, CategoryBars, ProgressBar } from '@/components/ui/charts';
 import { MonthStepper } from '@/components/ui/controls';
 import { EmptyState, ErrorState, InlineAlert, Skeleton, SkeletonChart } from '@/components/ui/feedback';
 import { Screen } from '@/components/ui/screen';
@@ -66,20 +66,34 @@ export default function DashboardScreen() {
               </AppText>
             </Card>
           ) : (
-            <Card>
-              <AppText variant="caption" color="inkSecondary">
-                Ainda pode gastar
-              </AppText>
-              <AppText
-                variant="display"
-                color={saldo >= 0 ? 'accentInk' : 'danger'}
-                style={tabular}
-                accessibilityLabel={`Ainda pode gastar ${formatCentavos(saldo)}`}>
-                {formatCentavos(saldo)}
-              </AppText>
-              <AppText variant="caption" color="inkMuted">
-                de {formatCentavos(data.renda_mensal_centavos)} de renda em {monthLabel(mes)}
-              </AppText>
+            <Card style={styles.hero}>
+              <View style={styles.heroText}>
+                <AppText variant="caption" color="inkSecondary">
+                  Ainda pode gastar
+                </AppText>
+                <AppText
+                  variant="money"
+                  color={saldo >= 0 ? 'ink' : 'danger'}
+                  style={tabular}
+                  accessibilityLabel={`Ainda pode gastar ${formatCentavos(saldo)}`}>
+                  {formatCentavos(saldo)}
+                </AppText>
+                <AppText variant="caption" color="inkMuted">
+                  de {formatCentavos(data.renda_mensal_centavos)} de renda em {monthLabel(mes)}
+                </AppText>
+              </View>
+              {data.renda_mensal_centavos ? (
+                <BudgetRing
+                  percent={Math.round((data.gastos_centavos * 100) / data.renda_mensal_centavos)}
+                  size={112}>
+                  <AppText variant="heading" style={tabular}>
+                    {Math.round((data.gastos_centavos * 100) / data.renda_mensal_centavos)}%
+                  </AppText>
+                  <AppText variant="micro" color="inkMuted">
+                    da renda
+                  </AppText>
+                </BudgetRing>
+              ) : null}
             </Card>
           )}
 
@@ -215,6 +229,16 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
+  hero: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.lg,
+  },
+  heroText: {
+    flex: 1,
+    gap: spacing.xxs,
+  },
   link: {
     paddingVertical: spacing.sm,
   },

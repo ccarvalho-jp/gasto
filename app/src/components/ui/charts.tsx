@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing, tabular } from '@/theme/tokens';
@@ -8,7 +9,7 @@ import { AppText } from './text';
 import type { AlertaNivel } from '@/api/types';
 
 const ALERTA_COLOR: Record<AlertaNivel, string> = {
-  ok: colors.accent,
+  ok: colors.accentInk,
   atencao: colors.warn,
   estourado: colors.danger,
 };
@@ -146,6 +147,55 @@ const styles = StyleSheet.create({
   barFill: {
     height: '100%',
     borderRadius: 4,
-    backgroundColor: colors.accent,
+    backgroundColor: colors.accentInk,
   },
 });
+
+/** Anel de orçamento em pontos (estilo milky moo). Percentual = gasto/limite. */
+export function BudgetRing({
+  percent,
+  size = 108,
+  color,
+  children,
+}: {
+  percent: number;
+  size?: number;
+  color?: string;
+  children?: ReactNode;
+}) {
+  const DOTS = 24;
+  const clamped = Math.max(0, Math.min(100, percent));
+  const filled = Math.round((clamped / 100) * DOTS);
+  const tone =
+    color ?? (percent >= 100 ? colors.danger : percent >= 80 ? colors.warn : colors.mint);
+  const r = size / 2 - 7;
+  const c = size / 2;
+  const dot = 6;
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={`${Math.round(percent)}% do orçamento usado`}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped) }}
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+      {Array.from({ length: DOTS }).map((_, i) => {
+        const angle = (i / DOTS) * Math.PI * 2 - Math.PI / 2;
+        const on = i < filled;
+        return (
+          <View
+            key={i}
+            style={{
+              position: 'absolute',
+              left: c + r * Math.cos(angle) - dot / 2,
+              top: c + r * Math.sin(angle) - dot / 2,
+              width: dot,
+              height: dot,
+              borderRadius: dot / 2,
+              backgroundColor: on ? tone : colors.surfaceSunken,
+            }}
+          />
+        );
+      })}
+      <View style={{ alignItems: 'center' }}>{children}</View>
+    </View>
+  );
+}

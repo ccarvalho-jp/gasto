@@ -76,14 +76,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: size.touch,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.sm + 2,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.input,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairlineStrong,
     backgroundColor: colors.surface,
   },
   inputFocused: {
-    borderColor: colors.accent,
+    borderColor: colors.accentInk,
     borderWidth: 1.5,
   },
   inputError: {

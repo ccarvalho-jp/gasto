@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.sm + 2,
+    borderRadius: radius.pill,
   },
   fullWidth: {
     alignSelf: 'stretch',

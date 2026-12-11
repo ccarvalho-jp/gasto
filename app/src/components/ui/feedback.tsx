@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     alignItems: 'flex-start',
     padding: spacing.md,
-    borderRadius: radius.sm,
+    borderRadius: radius.chip,
   },
   alertText: {
     flex: 1,
