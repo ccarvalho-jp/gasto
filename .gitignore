@@ -33,6 +33,7 @@ api/bootstrap/cache/*
 
 # --- Banco local ---
 infra/docker/mysql/data/
+*.sqlite
 
 # --- SO / editores ---
 .DS_Store
