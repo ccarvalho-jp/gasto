@@ -157,6 +157,9 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xxl,
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
   },
   progressRow: {
     flexDirection: 'row',

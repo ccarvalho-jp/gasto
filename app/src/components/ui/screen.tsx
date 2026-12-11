@@ -32,37 +32,39 @@ export function Screen({
 }: ScreenProps) {
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <AppText variant="title" numberOfLines={1}>
-            {title}
-          </AppText>
-          {subtitle ? (
-            <AppText variant="caption" color="inkSecondary" numberOfLines={1}>
-              {subtitle}
+      <View style={styles.column}>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <AppText variant="title" numberOfLines={1}>
+              {title}
             </AppText>
-          ) : null}
+            {subtitle ? (
+              <AppText variant="caption" color="inkSecondary" numberOfLines={1}>
+                {subtitle}
+              </AppText>
+            ) : null}
+          </View>
+          {headerRight}
         </View>
-        {headerRight}
+        {scroll ? (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[styles.content, contentStyle]}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={onRefresh}
+                  tintColor={colors.inkMuted}
+                />
+              ) : undefined
+            }>
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
+        )}
       </View>
-      {scroll ? (
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.content, contentStyle]}
-          refreshControl={
-            onRefresh ? (
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={onRefresh}
-                tintColor={colors.inkMuted}
-              />
-            ) : undefined
-          }>
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.content, styles.fill, contentStyle]}>{children}</View>
-      )}
     </SafeAreaView>
   );
 }
@@ -71,6 +73,12 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.paper,
+  },
+  column: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
   },
   header: {
     flexDirection: 'row',

@@ -149,6 +149,9 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
   },
   topBar: {
     flexDirection: 'row',

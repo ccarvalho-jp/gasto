@@ -121,6 +121,9 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xxxl,
+    width: '100%',
+    maxWidth: 520,
+    alignSelf: 'center',
   },
   brand: {
     gap: spacing.sm,

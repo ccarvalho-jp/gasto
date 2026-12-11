@@ -1,56 +1,98 @@
-# Welcome to your Expo app 👋
+# Gastô — app (Expo + React Native + TypeScript)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Front do MVP do **Gastô**, um painel financeiro pessoal que responde em 5 segundos
+"quanto ainda posso gastar este mês?". Consome a API REST documentada em
+`.specs/features/mvp/spec.md`.
 
-## Get started
+Sem conexão bancária real: o provedor é fictício (`MockProvider`), com fluxo de
+consentimento simulado.
 
-1. Install dependencies
+## Requisitos
 
-   ```bash
-   npm install
-   ```
+- Node.js 22+ (testado com 22.23)
+- App **Expo Go** no celular, ou um emulador/simulador Android/iOS
+- A API do Gastô rodando (`api/`) **ou** o modo de exemplo (mock) ligado
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Como rodar
 
 ```bash
-npm run reset-project
+cd app
+npm install
+cp .env.example .env        # ajuste EXPO_PUBLIC_API_URL se necessário
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Depois:
 
-### Other setup steps
+- pressione `a` para Android, `i` para iOS (macOS) ou `w` para web;
+- ou leia o QR code com o app **Expo Go**.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Variáveis de ambiente (`app/.env`)
 
-## Learn more
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `EXPO_PUBLIC_API_URL` | `http://localhost:8000/api` | Base da API REST (sem barra final) |
+| `EXPO_PUBLIC_USE_MOCK` | `false` | `true` usa dados de exemplo sempre; `auto` usa o mock só quando a API está fora do ar |
 
-To learn more about developing your project with Expo, look at the following resources:
+> **Emulador/dispositivo:** `localhost` aponta para o próprio aparelho.
+> No emulador Android use `http://10.0.2.2:8000/api`; em dispositivo físico use o
+> IP da sua máquina na rede (ex.: `http://192.168.0.10:8000/api`).
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Modo de exemplo (mock)
 
-## Join the community
+Quando a API ainda não está no ar, ligue o fallback em `app/.env`:
 
-Join our community of developers creating universal apps.
+```
+EXPO_PUBLIC_USE_MOCK=true
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+O client passa a devolver dados determinísticos de `src/api/mock.ts` (3 bancos
+fictícios, ~3 meses de extrato, transferência entre contas próprias, gasto que
+estoura o orçamento). Entre com **qualquer e-mail e senha**. Esse modo é apenas
+para desenvolvimento e **nunca** deve ficar ligado em produção.
+
+## Scripts
+
+```bash
+npm run lint        # ESLint (eslint-config-expo)
+npm run typecheck   # tsc --noEmit
+npm test            # Jest + React Native Testing Library
+```
+
+## Estrutura
+
+```
+src/
+  app/                 # rotas (Expo Router)
+    (auth)/            # login, cadastro
+    (app)/             # abas: dashboard, transações, orçamento, configurações
+    onboarding.tsx     # renda + categorias
+    conectar-banco.tsx # lista → consentimento → importação com progresso
+    transacao/[id].tsx # detalhe em modal + correção de categoria
+  api/                 # client tipado, endpoints, sessão, mock, tipos
+  components/          # componentes de UI (tokens) e de domínio
+  hooks/               # TanStack Query (queries e mutations)
+  lib/                 # formatação de dinheiro/datas e preferências
+  providers/           # QueryClient
+  theme/               # tokens de design (cor, espaço 4px, tipografia)
+```
+
+## Decisões de produto/UI
+
+- **Dinheiro é sempre centavos inteiros** (`*_centavos`) vindos da API; a UI
+  formata para `R$ 1.234,56`. Nada de `float` no caminho.
+- **Direção visual:** papel neutro + tinta escura, **um** acento (verde-petróleo)
+  para "tudo certo"; âmbar/vermelho só com significado (80%/100%, erro).
+  Sentence case, grid de 4px, números tabulares, um conjunto de ícones (Feather).
+- **Estados por tela:** loading (skeleton, nunca spinner de tela inteira),
+  empty, error (com "tentar de novo"), partial, success e permission.
+- **Acessibilidade:** contraste AA, cor nunca é o único sinal (alerta = texto +
+  ícone + cor), alvos ≥ 44pt, `accessibilityLabel` em ícones, erros anunciados
+  (`accessibilityLiveRegion`).
+- **Categorização:** corrigir uma categoria marca a transação como `usuario`
+  (protegida) e pode criar uma regra para descrições semelhantes.
+
+## Evidência
+
+`.evidence/` guarda prints renderizados (via web export + Chrome headless) das
+telas principais em 390×844, 768×1024 e 1440×900. Veja `.evidence/README.md`.
