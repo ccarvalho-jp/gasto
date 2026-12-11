@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 
-import { API_URL, MOCK_MODE } from '@/api/client';
+import { MOCK_MODE } from '@/api/client';
 import { errorMessage } from '@/api/errors';
 import type { Conexao, SyncResumo } from '@/api/types';
 import { useSession } from '@/api/session';
@@ -15,7 +16,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
 import { AppText } from '@/components/ui/text';
 import { centavosToInputValue, formatCentavos, formatDateTime, parseReaisToCentavos } from '@/lib/format';
-import { spacing, tabular } from '@/theme/tokens';
+import { colors, spacing, tabular } from '@/theme/tokens';
 
 const STATUS_LABEL: Record<Conexao['status'], string> = {
   pendente: 'Pendente',
@@ -242,11 +243,22 @@ export default function ConfiguracoesScreen() {
 
       <Section title="Sobre">
         <Card>
-          <AppText variant="caption" color="inkSecondary">
-            API: {API_URL}
-          </AppText>
-          <AppText variant="caption" color="inkSecondary">
-            Modo de exemplo: {MOCK_MODE === 'false' ? 'desligado' : MOCK_MODE}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.mint }} />
+            <View style={styles.grow}>
+              <AppText variant="label">Tudo conectado</AppText>
+              <AppText variant="caption" color="inkMuted">
+                Seus dados sincronizam com segurança.
+              </AppText>
+            </View>
+          </View>
+          {MOCK_MODE !== 'false' ? (
+            <AppText variant="caption" color="inkMuted">
+              Modo de exemplo ativo (dados fictícios).
+            </AppText>
+          ) : null}
+          <AppText variant="caption" color="inkMuted">
+            Gastô · versão {Constants.expoConfig?.version ?? '1.0.0'}
           </AppText>
         </Card>
       </Section>
