@@ -386,8 +386,8 @@ usuário → `404`. Datas `Y-m-d`; dinheiro sempre inteiro `*_centavos` (decimal
 | GET | `/api/contas` | contas do usuário |
 | GET | `/api/transacoes` | filtros `mes`, `tipo`, `categoria_id`, `conta_id`, `ignorada`, `busca`, `page` |
 | GET | `/api/transacoes/{id}` | detalhe |
-| PATCH | `/api/transacoes/{id}/categoria` | `categoria_id`, `criar_regra?`, `aplicar_retroativamente?`, `palavra_chave?` |
-| PATCH | `/api/transacoes/{id}/ignorar` | `ignorada` (bool) |
+| PATCH | `/api/transacoes/{id}/categoria` | `categoria_id`, `criar_regra?`, `aplicar_retroativamente?`, `palavra_chave?` → transação + `regra_criada` |
+| PATCH | `/api/transacoes/{id}/ignorar` | `ignorada` (bool) → transação |
 | GET | `/api/categorias` | lista (leitura no MVP) |
 | GET/POST/PATCH/DELETE | `/api/regras` | regras do usuário |
 | GET | `/api/orcamentos` | `mes?` → limite/gasto/percentual/alerta |
@@ -397,6 +397,31 @@ usuário → `404`. Datas `Y-m-d`; dinheiro sempre inteiro `*_centavos` (decimal
 
 Resumo de importação: `{recebidas, novas, duplicadas, ignoradas, categorizadas,
 transferencias_pareadas, erros}` com `recebidas = novas + duplicadas + erros`.
+
+### Campos retornados (contrato consumido pelo app)
+
+Travado por `tests/Feature/ContratoAppTest.php` — mudar um campo quebra o teste.
+
+- **Conexão:** `{id, banco_codigo, banco_nome, banco, status, consentimento_em,
+  expira_em, revogada_em, ultima_sincronizacao_em, erro_mensagem}` (+
+  `consentimento_simulado` no `POST`). Datas em ISO 8601.
+- **Categoria:** `{id, slug, nome, icone, cor, is_sistema, ordem}`.
+- **Regra:** `{id, palavra_chave, categoria_id, categoria:{id,nome}|null, escopo,
+  prioridade, ativa}`.
+- **Transação:** `{id, data, descricao, valor_centavos, tipo, categoria:{id,nome,slug}|null,
+  categoria_origem, conta_id, ignorada, ignorada_motivo, par_transferencia_id}`.
+- **`PATCH /transacoes/{id}/categoria`:** devolve a **transação** (mesmos campos) com
+  `regra_criada:{id,palavra_chave,categoria_id}|null` anexado.
+- **`PATCH /transacoes/{id}/ignorar`:** devolve a **transação**.
+- **Orçamento (item):** `{escopo, categoria_id, categoria_nome, limite_centavos,
+  gasto_centavos, percentual, alerta}` — `PUT`/`GET` devolvem o item já com progresso
+  e alerta derivados.
+- **Conta:** `{id, nome, tipo, banco, saldo_centavos, moeda}`.
+- **Dashboard:** `{mes, renda_mensal_centavos, renda_informada, gastos_centavos,
+  saldo_disponivel_centavos|null, entradas_recebidas_centavos, total_transacoes,
+  categorias:[{id,nome,slug,cor,gasto_centavos,percentual}],
+  alertas:[{escopo,categoria_id,categoria_nome,nivel,percentual}],
+  ultima_sincronizacao_em|null}`.
 
 Códigos de erro: `NAO_AUTENTICADO`(401), `NAO_ENCONTRADO`(404), `MES_INVALIDO`(422),
 `VALOR_MONETARIO_INVALIDO`(422), `LIMITE_INVALIDO`(422), `CATEGORIA_INVALIDA`(422),
