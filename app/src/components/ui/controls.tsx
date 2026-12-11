@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    minHeight: 40,
+    minHeight: size.touch,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
-    minHeight: 40,
+    minHeight: size.touch,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm - 2,

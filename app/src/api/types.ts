@@ -41,7 +41,7 @@ export interface Conta {
   id: number;
   nome: string;
   tipo: ContaTipo;
-  banco: string;
+  banco: string | null;
   saldo_centavos: number;
   moeda: string;
 }

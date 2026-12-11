@@ -50,7 +50,7 @@ export const api = {
   conectar: (banco_codigo: string) =>
     request<Conexao>('/conexoes', { method: 'POST', body: { banco_codigo } }),
 
-  desconectar: (id: number) => request<void>(`/conexoes/${id}`, { method: 'DELETE' }),
+  desconectar: (id: number) => request<Conexao>(`/conexoes/${id}`, { method: 'DELETE' }),
 
   sincronizar: (id: number, desde?: string) =>
     request<SyncResumo>(`/conexoes/${id}/sincronizar`, {
