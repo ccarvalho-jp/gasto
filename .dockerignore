@@ -1,0 +1,12 @@
+.git
+.gitignore
+**/.env
+**/.env.*
+api/vendor
+app/node_modules
+app/.expo
+app/dist
+docs
+.specs
+.github
+node_modules

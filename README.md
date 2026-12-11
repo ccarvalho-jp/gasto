@@ -5,7 +5,7 @@ Aplicativo mobile de **controle de gastos pessoais**: conecta contas bancárias
 compara com a renda mensal e o orçamento planejado, e mostra **quanto ainda pode
 gastar no mês**.
 
-> **Estado:** MVP completo (M0–M7) rodando localmente. Deploy público adiado.
+> **Estado:** MVP completo (M0–M8). **Demo no ar:** web https://gasto-web-pearl.vercel.app · API https://api-production-81d0e089.up.railway.app · login `demo@gasto.app` / `password123` (dados fictícios).
 > Neste MVP **nenhuma conexão bancária real é feita** — os dados vêm de um
 > `MockProvider` determinístico, atrás da interface `BankProvider`, trocável por um
 > agregador de Open Finance (ex.: Pluggy) sem reescrever o resto do sistema.
