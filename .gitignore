@@ -1,0 +1,42 @@
+# --- Dependências ---
+node_modules/
+vendor/
+
+# --- Ambiente / segredos ---
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.p12
+*.p8
+*.mobileprovision
+
+# --- Build e artefatos ---
+build/
+dist/
+coverage/
+.expo/
+.expo-shared/
+web-build/
+*.tsbuildinfo
+
+# --- Laravel runtime ---
+api/storage/logs/*
+api/storage/framework/cache/*
+api/storage/framework/sessions/*
+api/storage/framework/views/*
+api/bootstrap/cache/*
+*.log
+.phpunit.result.cache
+.php-cs-fixer.cache
+
+# --- Banco local ---
+infra/docker/mysql/data/
+
+# --- SO / editores ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
